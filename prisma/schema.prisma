@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Enquiry {
+  id             String   @id @default(cuid())
+  customerName   String
+  phone          String
+  email          String?
+  serviceType    String
+  travelType     String?
+  pickupLocation String
+  dropLocation   String?
+  startDate      String
+  pickupTime     String
+  endDate        String?
+  carBrand       String?
+  carModel       String?
+  transmission   String?
+  remarks        String?
+  status         String   @default("NEW")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([createdAt])
+  @@index([status])
+}
+
+model SiteSettings {
+  id               Int      @id @default(1)
+  businessName     String   @default("SK Acting Driver Service")
+  ownerName        String   @default("Sanjaikumaran")
+  primaryPhone     String   @default("8531844300")
+  secondaryPhone   String   @default("6383045206")
+  whatsappNumber   String   @default("918531844300")
+  email            String   @default("")
+  notificationTo   String   @default("")
+  address          String   @default("Tamil Nadu, India")
+  tagline          String   @default("Safe Ride. Always On Time.")
+  aboutText        String   @default("Reliable acting driver and travels booking assistance.")
+  updatedAt        DateTime @updatedAt
+}

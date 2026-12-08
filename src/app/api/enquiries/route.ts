@@ -48,14 +48,13 @@ export async function POST(request: NextRequest) {
     ) {
       const transporter = nodemailer.createTransport({
         host: process.env.SMTP_HOST,
-        port: Number(process.env.SMTP_PORT || 587),
+        port: Number(process.env.SMTP_PORT || 465),
         secure: process.env.SMTP_SECURE === "true",
         auth: {
           user: process.env.SMTP_USER,
           pass: process.env.SMTP_PASS,
         },
       });
-
       const details = [
         `Booking Enquiry #${enquiry.id}`,
         `Name: ${enquiry.customerName}`,
@@ -78,21 +77,22 @@ export async function POST(request: NextRequest) {
       if (to) {
         emails.push(
           transporter.sendMail({
-            from: process.env.SMTP_FROM || process.env.SMTP_USER,
+            from: process.env.SMTP_FROM,
             to,
+            replyTo: enquiry.email || process.env.SMTP_USER,
             subject: `New website enquiry #${enquiry.id}`,
             text: details,
           }),
         );
       }
-      console.log("to", to);
-      console.log("enquiry.email", enquiry.email);
+
       // Send confirmation receipt to the customer.
       if (enquiry.email) {
         emails.push(
           transporter.sendMail({
-            from: process.env.SMTP_FROM || process.env.SMTP_USER,
+            from: process.env.SMTP_FROM,
             to: enquiry.email,
+            replyTo: process.env.SMTP_USER,
             subject: `Enquiry Received - SK Acting Driver Service #${enquiry.id}`,
             text: `Dear ${enquiry.customerName},
 
